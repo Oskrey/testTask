@@ -94,3 +94,7 @@ docker-compose up -d
 После запуска сервис будет доступен по адресу:
 
 👉 **http://localhost:8080**
+
+Документация API доступна по адресу:
+
+👉 **http://localhost:8080/swagger/**
