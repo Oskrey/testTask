@@ -8,7 +8,7 @@ import (
 type Question struct {
 	Id        int       `json:"id,omitempty"`
 	Text      string    `json:"text,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
+	CreatedAt time.Time `json:"created_at,omitempty"`
 	Answers   []Answer  `json:"answers,omitempty"`
 }
 
@@ -20,11 +20,11 @@ type QuestionProvider interface {
 }
 
 type Answer struct {
-	Id         int       `json:"id,omitempty"`
-	QuestionID int       `json:"question_id,omitempty"`
+	Id         int       `json:"-"`
+	QuestionID int       `json:"-"`
 	UserID     int       `json:"user_id,omitempty"`
 	Text       string    `json:"text,omitempty"`
-	CreatedAt  time.Time `json:"created_at"`
+	CreatedAt  time.Time `json:"created_at,omitempty"`
 }
 
 type AnswerProvider interface {

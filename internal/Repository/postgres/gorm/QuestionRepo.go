@@ -66,12 +66,12 @@ func (q *QuestionRepo) GetQuestions(ctx context.Context) ([]domain.Question, err
 		}
 	}
 
-	for _, question := range newQuestions {
-		answers, err := q.answers.GetAnswers(ctx, question.Id)
+	for i := range newQuestions {
+		answers, err := q.answers.GetAnswers(ctx, questions[i].Id)
 		if err != nil {
 			return nil, err
 		}
-		question.Answers = answers
+		newQuestions[i].Answers = answers
 	}
 
 	return newQuestions, result.Error

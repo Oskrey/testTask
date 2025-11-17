@@ -1,18 +1,21 @@
 package main
 
 import (
-	"TestTask/internal/Delivery"
-	"TestTask/internal/Repository/postrges/gorm"
+	"TestTask/config"
+	"TestTask/internal/Repository/postgres/gorm"
+	"TestTask/internal/delivery"
+	"TestTask/internal/logger"
 	"TestTask/internal/usecase"
-	"github.com/joho/godotenv"
-	"log"
 	"net/http"
 )
 
+// @title           TestTask API
+// @version         1.0
+// @description     API для вопросов, ответов и пользователей
+// @host            localhost:8080
+// @BasePath        /
 func main() {
-	if err := godotenv.Load("../.env"); err != nil {
-		log.Println("no .env file found")
-	}
+	config.Load(".env")
 
 	db := gorm.NewRepo()
 	userRepo := gorm.NewUserRepo(db)
@@ -23,11 +26,14 @@ func main() {
 	answerService := usecase.NewAnswerService(answerRepo)
 	questionService := usecase.NewQuestionService(questionRepo)
 
-	responder := Delivery.NewResponder()
-	controller := Delivery.NewController(questionService, answerService, userService, responder)
-	router := Delivery.NewRouter(controller)
+	logger.Init()
+	defer logger.Log.Sync()
+	responder := delivery.NewResponder()
+	controller := delivery.NewController(questionService, answerService, userService, responder)
+	router := delivery.NewRouter(controller)
+	//router := delivery.NewChiRouter(controller)
 
-	log.Println("Server starting on :8080")
+	logger.Log.Info("Сервер запущен на :8080")
 	err := http.ListenAndServe(":8080", router)
 	if err != nil {
 		println(err)

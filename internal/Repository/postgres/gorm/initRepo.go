@@ -19,7 +19,10 @@ func NewRepo() *gorm.DB {
 	}
 
 	log.Println("Successfully connected to PostgreSQL")
-	AutoMigrate(db)
+	err = AutoMigrate(db)
+	if err != nil {
+		log.Println(err)
+	}
 	return db
 }
 
@@ -32,12 +35,16 @@ func Close(db *gorm.DB) {
 }
 
 func AutoMigrate(db *gorm.DB) error {
-	goose.SetDialect("postgres")
+	if err := goose.SetDialect("postgres"); err != nil {
+		return err
+	}
 
 	sqlDB, _ := db.DB()
 
-	if err := goose.Up(sqlDB, "/app/migrations"); err != nil {
+	if err := goose.Up(sqlDB, "/migrations"); err != nil {
 		return fmt.Errorf("failed to run migrations: %w", err)
 	}
+	log.Println("migration successful")
+	log.Println("migration successful")
 	return nil
 }

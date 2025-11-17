@@ -6,22 +6,34 @@ import (
 )
 
 type QuestionORM struct {
-	Id        int
-	Text      string
-	CreatedAt time.Time
+	Id        int       `gorm:"column:id;primaryKey"`
+	Text      string    `gorm:"column:text;not null"`
+	CreatedAt time.Time `gorm:"column:created_at"`
+}
+
+func (QuestionORM) TableName() string {
+	return "questions"
 }
 
 type AnswerORM struct {
-	Id         int
-	QuestionID int
-	UserID     int
-	Text       string
-	CreatedAt  time.Time
+	Id         int       `gorm:"primaryKey;column:id"`
+	QuestionID int       `gorm:"column:question_id;index"`
+	UserID     int       `gorm:"column:user_id;index"`
+	Text       string    `gorm:"column:text;not null"`
+	CreatedAt  time.Time `gorm:"column:created_at"`
+}
+
+func (AnswerORM) TableName() string {
+	return "answers"
 }
 
 type UserORM struct {
-	Id   int
-	Name string
+	Id   int    `gorm:"primaryKey;column:id"`
+	Name string `gorm:"column:name;not null"`
+}
+
+func (UserORM) TableName() string {
+	return "users"
 }
 
 type UsersRepoProvider interface {

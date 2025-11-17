@@ -1,4 +1,4 @@
-package Delivery
+package delivery
 
 import (
 	"TestTask/internal/domain"

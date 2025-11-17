@@ -1,32 +1,38 @@
-# Используем официальный образ Go как базовый
-FROM golang:1.23-alpine AS builder
+FROM golang:1.24.6-alpine AS builder
 
-# Устанавливаем рабочую директорию внутри контейнера
 WORKDIR /app
 
-# Копируем исходники приложения в рабочую директорию
-COPY . .
-# Скачиваем все зависимости
+RUN apk add --no-cache git curl
+
+COPY go.mod go.sum ./
 RUN go mod download
 
+COPY . .
+
 RUN go install github.com/swaggo/swag/cmd/swag@latest
-# Собираем приложение
-RUN swag init -g cmd/main.go 
+
+RUN swag init -g cmd/main.go -o docs --parseDependency --parseInternal
+
 RUN go build -o main ./cmd
 
 RUN go install github.com/pressly/goose/v3/cmd/goose@v3.11.0
-# Начинаем новую стадию сборки на основе минимального образа
+
+
 FROM alpine:latest
 
-# Добавляем исполняемый файл из первой стадии в корневую директорию контейнера
-COPY --from=builder /app/main /main
-COPY --from=builder /app/docs /docs/
-COPY --from=builder /go/bin/goose /usr/bin/goose
-COPY ./config/.env  .
-COPY ./migrations/ /migrations 
+WORKDIR /app
+RUN apk add --no-cache ca-certificates
 
-# Открываем порт 8080
+COPY --from=builder /app/main ./main
+
+COPY --from=builder /app/docs ./docs
+
+COPY --from=builder /go/bin/goose /usr/bin/goose
+
+COPY ./.env .env
+
+COPY ./internal/Repository/postgres/migrations /migrations
+
 EXPOSE 8080
 
-# Запускаем приложение
-CMD ["/main"]
+CMD ["./main"]

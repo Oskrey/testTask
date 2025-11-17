@@ -1,4 +1,4 @@
-package Delivery
+package delivery
 
 type Response struct {
 	Success bool        `json:"success"`
@@ -8,4 +8,13 @@ type Response struct {
 
 type ErrorResponse struct {
 	Error string `json:"error"`
+}
+
+type QuestionRequest struct {
+	Text string `json:"text,omitempty"`
+}
+
+type AnswerRequest struct {
+	UserID int    `json:"user_id,omitempty"`
+	Text   string `json:"text,omitempty"`
 }
